@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	`req.body.email` interpolado cru em `sequelize.query`; injeção de SQL permite bypass de autenticação (login como admin sem senha)	A05+A07	critical	poc.sh

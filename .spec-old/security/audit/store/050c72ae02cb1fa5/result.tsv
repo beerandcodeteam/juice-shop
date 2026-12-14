@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	`jwt.sign(..., {expiresIn:'6h'})` é ignorado pelo jsonwebtoken 0.4.0 (só lê `expiresInMinutes`); JWT emitido sem claim `exp`, nunca expira	A07	high	poc.sh

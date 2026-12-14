@@ -1,0 +1,1 @@
+SUSPECT	-	Ausentes logout, revogação, reset de senha, remember-me, MFA e API keys; combinado com G02 (sem `exp`) e G04 (sem remoção), um token comprometido não pode ser invalidado	A07	medium	-

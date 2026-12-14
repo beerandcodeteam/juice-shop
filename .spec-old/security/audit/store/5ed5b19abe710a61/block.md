@@ -1,0 +1,3 @@
+CHECK G36: CLEAN — 404 catch-all JSON generico e handler global preserva so status inteiro 4xx (401 do express-jwt, 400/413 do body-parser) e devolve 500 com `http.STATUS_CODES[status]`, sem stack nem err.message; todos os handlers async encadeiam `.catch(next)` e throws sincronos sao capturados pelo Layer do Express (sem caminho de crash do processo); helmet remove X-Powered-By
+  owasp: A10
+  where: server.ts:35-42, routes/login.ts:25-27, routes/products.ts:12, routes/products.ts:18, routes/products.ts:31, routes/search.ts:17-19, node_modules/express-jwt/lib/errors/UnauthorizedError.js:6, app.ts:8-11

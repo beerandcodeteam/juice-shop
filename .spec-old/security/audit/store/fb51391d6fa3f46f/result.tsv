@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	gate de PUT /api/Products/:id comentado no registro; a rota PUT é montada sem nenhuma guarda, então guest sem token altera qualquer produto (ACCESS.md E005 exige admin)	A01	critical	poc.sh

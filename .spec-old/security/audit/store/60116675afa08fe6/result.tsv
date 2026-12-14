@@ -1,0 +1,1 @@
+SUSPECT	-	Sessões em mapa em memória (`authenticatedUsers.tokenMap`) sem remoção, invalidação ou TTL; token cacheado nunca é reverificado (`get(token)!==undefined` pula `jwt.verify`)	A07	low	-

@@ -1,0 +1,1 @@
+E006	CONFIRMED	evidence/E006.cycle-1.log	whoami aceita JWT forjado (alg=none / sem allowlist de algoritmo) e ecoa identidade admin forjada	e91dc113843bdd62	A07+A08	high	58029e82ea3a5840	poc/E006.sh

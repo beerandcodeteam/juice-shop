@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	`req.query.q` interpolado em `sequelize.query` cru, sem binding: SQLi UNION dumpa Users sem auth	A05	critical	poc.sh

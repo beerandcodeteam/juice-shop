@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	gate `isAuthorized()` do PUT comentado (server.ts:30); guest sem token atualiza qualquer produto por id, com body inteiro (mass-assign de price), mas ACCESS exige admin	A01	critical	poc.sh

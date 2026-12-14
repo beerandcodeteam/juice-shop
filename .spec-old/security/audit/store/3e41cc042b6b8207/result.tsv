@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	`jwt.verify`/`jws.verify` sem lista de algoritmos; jws 0.2.6 lê `alg` do header e jwa 0.0.1 aceita `alg:none` (assinatura vazia), permitindo forjar token de admin	A07+A08	critical	poc.sh

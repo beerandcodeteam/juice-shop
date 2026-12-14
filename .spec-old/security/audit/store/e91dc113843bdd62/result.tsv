@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	whoami aceita JWT forjado (alg=none / sem allowlist de algoritmo) e ecoa identidade admin forjada	A07+A08	high	poc.sh

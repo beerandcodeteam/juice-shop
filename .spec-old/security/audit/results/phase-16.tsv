@@ -1,0 +1,3 @@
+E003	CLEAN	-	`GET /api/Products` lista o catalogo semeado (sem dado de usuario, sem escopo de dono); ACCESS marca allow para todos os papeis	fc06c1d3a3577976	A01	-	20c50daaa2841735	-
+E004	CONFIRMED	evidence/E004.cycle-1.log	`isAuthorized()` e `expressJwt` sem checagem de papel; qualquer JWT valido (customer) cria produto, mas ACCESS exige admin	c07472fd017175db	A01	high	20c50daaa2841735	poc/E004.sh
+E005	CONFIRMED	evidence/E005.cycle-1.log	gate `isAuthorized()` do PUT comentado (server.ts:30); guest sem token atualiza qualquer produto por id, com body inteiro (mass-assign de price), mas ACCESS exige admin	bc1f0912172c62ee	A01	critical	20c50daaa2841735	poc/E005.sh

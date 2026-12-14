@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	nenhum rate limit global e nenhum bloqueio de tentativas de login; brute force/credential stuffing irrestrito em `/rest/user/login`	A06+A07	high	poc.sh

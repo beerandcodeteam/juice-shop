@@ -1,0 +1,2 @@
+CHECK G28: NA — URLs assinadas, webhooks de entrada e integridade de plugins não existem no app: as 6 rotas são login/whoami/search/Products (`server.ts:25-33`), sem receptor de webhook, sem geração/consumo de URL assinada e sem sistema de plugins/auto-update (`package.json:15-24` só traz runtime web, sem carregador de módulos externos); não há mecanismo de integridade desse tipo a cobrir, logo nada a avaliar nesta categoria
+  where: server.ts:25-33, package.json:15-24

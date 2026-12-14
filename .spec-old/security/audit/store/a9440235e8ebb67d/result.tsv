@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	chave privada RSA é literal no código-fonte (lib/insecurity.ts:15) e `authorize()` assina todo JWT com ela (lib/insecurity.ts:27, `jwt.sign(user, privateKey, {algorithm:'RS256'})`); fonte pública (keypair default do Juice Shop) → qualquer um que lê o código forja token RS256 válido com role=admin sem login e burla o único gate (E004)	A04+A07	critical	poc.sh

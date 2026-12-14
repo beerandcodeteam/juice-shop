@@ -1,0 +1,34 @@
+# fkey	decision	reason	decided_at	deps_hash	verdict_at_decision	rc	status
+043d6cdc6ef6d3d7/A05+A07	fix	-	2026-12-14	53cb351a3a72d62a	CONFIRMED	RC02 SQL bruto com interpolação de entrada no login e na busca	open
+050c72ae02cb1fa5/A07	fix	-	2026-12-14	53cb351a3a72d62a	CONFIRMED	RC07 JWT sem expiração e sessões sem invalidação	open
+3e41cc042b6b8207/A07+A08	fix	-	2026-12-14	53cb351a3a72d62a	CONFIRMED	RC01 Verificação de JWT sem allowlist de algoritmo em bibliotecas vulneráveis	open
+60116675afa08fe6/A07	fix	-	2026-12-14	53cb351a3a72d62a	SUSPECT	RC07 JWT sem expiração e sessões sem invalidação	open
+d00317ca3fc03d04/A07	fix	-	2026-12-14	53cb351a3a72d62a	SUSPECT	RC07 JWT sem expiração e sessões sem invalidação	open
+96348fb5ffbff259/A01+A08	fix	-	2026-12-14	d0cb1872646a1475	CONFIRMED	RC01 Verificação de JWT sem allowlist de algoritmo em bibliotecas vulneráveis	open
+fb51391d6fa3f46f/A01	fix	-	2026-12-14	d0cb1872646a1475	CONFIRMED	RC03 Rota PUT de produtos montada sem o gate de autenticação	open
+6cc41f9f4364c515/A01	fix	-	2026-12-14	d0cb1872646a1475	CONFIRMED	RC04 Nenhuma checagem de papel nas rotas admin	open
+b5cd228d129e335e/A02+A04	fix	-	2026-12-14	dd43148b8ce9324b	CONFIRMED	RC10 Cookie de sessão sem HttpOnly, Secure e SameSite	open
+a47d7d729b6618f0/A02	fix	-	2026-12-14	dd43148b8ce9324b	REJECTED	RC10 Cookie de sessão sem HttpOnly, Secure e SameSite	open
+60624647ff0f705c/A02+A07	fix	-	2026-12-14	88d4165388e66277	CONFIRMED	RC06 Credenciais de seed fixas recriadas a cada boot	open
+fcafe62e980c4531/A03+A08	fix	-	2026-12-14	c1f69e6bcf6cd4f9	SUSPECT	RC13 Build e dependências sem reprodutibilidade nem auditoria contínua	open
+c50aa1e74bf46e8c/A03	fix	-	2026-12-14	c1f69e6bcf6cd4f9	SUSPECT	RC13 Build e dependências sem reprodutibilidade nem auditoria contínua	open
+105fd813e824af02/A03+A07	fix	-	2026-12-14	c1f69e6bcf6cd4f9	CONFIRMED	RC01 Verificação de JWT sem allowlist de algoritmo em bibliotecas vulneráveis	open
+a9440235e8ebb67d/A04+A07	fix	-	2026-12-14	6ff496348ba042b5	CONFIRMED	RC05 Par de chaves JWT padrão embutido no código e sem gestão de segredos	open
+ad474a3d805c0e77/A04	fix	-	2026-12-14	6ff496348ba042b5	SUSPECT	RC05 Par de chaves JWT padrão embutido no código e sem gestão de segredos	open
+958dd9d0e4a37996/A04	fix	-	2026-12-14	6ff496348ba042b5	CONFIRMED	RC08 Senhas guardadas como MD5 sem salt	open
+46cb8e01631dcd83/A04	fix	-	2026-12-14	6ff496348ba042b5	SUSPECT	RC05 Par de chaves JWT padrão embutido no código e sem gestão de segredos	open
+f8aabf85601b49af/A05	fix	-	2026-12-14	f26f219bd80617c9	CONFIRMED	RC02 SQL bruto com interpolação de entrada no login e na busca	open
+c69002a539511fb0/A05+A06	fix	-	2026-12-14	f26f219bd80617c9	CONFIRMED	RC11 Corpo de produto persistido sem validação nem allowlist de atributos	open
+611c79270b3a6572/A01+A05	fix	-	2026-12-14	f26f219bd80617c9	REJECTED	RC11 Corpo de produto persistido sem validação nem allowlist de atributos	open
+3471d72f87e4940d/A01+A08	fix	-	2026-12-14	c788d4855f600b45	CONFIRMED	RC01 Verificação de JWT sem allowlist de algoritmo em bibliotecas vulneráveis	open
+b63f1be14e331468/A06+A07	fix	-	2026-12-14	9f16e619318e5cbb	CONFIRMED	RC09 Login sem rate limit nem bloqueio de tentativas	open
+c8f403371f5ef31b/A09	fix	-	2026-12-14	a4c9a4e021f06286	SUSPECT	RC14 Ausência de log de eventos de segurança	open
+71187e7c48938b86/A09	fix	-	2026-12-14	a4c9a4e021f06286	SUSPECT	RC14 Ausência de log de eventos de segurança	open
+b24e01f2c865276d/A10	fix	-	2026-12-14	515245aab15494fb	CONFIRMED	RC12 Falha do middleware de sessão derruba a requisição em 500	open
+7b0cea5f2691d16f/A05+A07	fix	-	2026-12-14	1660a2cb7fd04c3d	CONFIRMED	RC02 SQL bruto com interpolação de entrada no login e na busca	open
+3cfbbbc1aa22eb6f/A05	fix	-	2026-12-14	389bf4daf6f85e57	CONFIRMED	RC02 SQL bruto com interpolação de entrada no login e na busca	open
+c07472fd017175db/A01	fix	-	2026-12-14	20c50daaa2841735	CONFIRMED	RC04 Nenhuma checagem de papel nas rotas admin	open
+bc1f0912172c62ee/A01	fix	-	2026-12-14	20c50daaa2841735	CONFIRMED	RC03 Rota PUT de produtos montada sem o gate de autenticação	open
+e91dc113843bdd62/A07+A08	fix	-	2026-12-14	58029e82ea3a5840	CONFIRMED	RC01 Verificação de JWT sem allowlist de algoritmo em bibliotecas vulneráveis	open
+d22efdad097806dd/A01+A07	fix	-	2026-12-14	c0a1a9f7435f12d5	CONFIRMED	RC04 Nenhuma checagem de papel nas rotas admin	open
+48a155835377fd4b/A01+A08	fix	-	2026-12-14	df3047b3d93aff40	CONFIRMED	RC03 Rota PUT de produtos montada sem o gate de autenticação	open

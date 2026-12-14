@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	escrita de conteudo de produto sem autorizacao (E005 guest, E004 qualquer JWT) propaga-se aos caminhos publicos de exibicao (E003 listagem, E002 busca); cadeia escrita->exibicao percorrivel sem auth permite defacement e manipulacao de preco visiveis a todos	A01+A08	high	poc.sh

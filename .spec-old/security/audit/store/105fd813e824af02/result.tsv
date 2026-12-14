@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	advisories em jws 0.2.6 + jsonwebtoken 0.4.0/0.1.0 + express-jwt 0.1.3 são alcançáveis: o verificador escolhe o algoritmo do header do token (jws/index.js:95-101), permitindo forjar token admin HS256 com a chave pública como segredo HMAC; demais advisories são build/dev-only ou feature não usada	A03+A07	critical	poc.sh

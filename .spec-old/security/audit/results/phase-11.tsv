@@ -1,0 +1,1 @@
+G33	CONFIRMED	evidence/G33.cycle-1.log	nenhum rate limit global e nenhum bloqueio de tentativas de login; brute force/credential stuffing irrestrito em `/rest/user/login`	b63f1be14e331468	A06+A07	high	9f16e619318e5cbb	poc/G33.sh

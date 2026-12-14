@@ -1,0 +1,1 @@
+E001	CONFIRMED	evidence/E001.cycle-1.log	`req.body.email` interpolado cru em `sequelize.query`; injeção de SQL permite bypass de autenticação (login como admin sem senha)	7b0cea5f2691d16f	A05+A07	critical	1660a2cb7fd04c3d	poc/E001.sh

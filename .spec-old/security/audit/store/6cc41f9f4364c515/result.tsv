@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	nenhuma checagem de papel (role) ou escopo de dono/tenant; o único gate só valida a assinatura do JWT e não compara role, então um customer autenticado executa POST /api/Products que o ACCESS.md E004 restringe a admin	A01	high	poc.sh

@@ -1,0 +1,1 @@
+CLEAN	-	SQLite em data/juiceshop.sqlite (relativo ao cwd) fica fora da raiz estatica public/; traversal bloqueado pelo send e nenhuma rota le/serve o arquivo	A01+A05	-	-

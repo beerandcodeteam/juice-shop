@@ -1,0 +1,1 @@
+F02	CONFIRMED	evidence/F02.cycle-1.log	escrita de conteudo de produto sem autorizacao (E005 guest, E004 qualquer JWT) propaga-se aos caminhos publicos de exibicao (E003 listagem, E002 busca); cadeia escrita->exibicao percorrivel sem auth permite defacement e manipulacao de preco visiveis a todos	48a155835377fd4b	A01+A08	high	df3047b3d93aff40	poc/F02.sh

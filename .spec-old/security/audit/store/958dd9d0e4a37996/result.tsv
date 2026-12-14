@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	hash de senha MD5 sem salt: `hash()`=`crypto.createHash('md5')` (lib/insecurity.ts:24), setter do modelo armazena `hash(clearText)` (models/user.ts:21-26), login compara `hash(password)` em SQL bruto (routes/login.ts:14); digest determinístico sem salt/segredo → crackável por rainbow-table/força bruta e senhas iguais colidem	A04	high	poc.sh

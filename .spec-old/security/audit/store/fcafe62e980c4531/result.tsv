@@ -1,0 +1,1 @@
+SUSPECT	-	pins exatos congelam express-jwt/jsonwebtoken/jws vulneráveis sem caminho de patch, e o package-lock.json não tem campos `integrity`/`resolved` (0 ocorrências) → instalação sem verificação de hash (A03)	A03+A08	medium	-

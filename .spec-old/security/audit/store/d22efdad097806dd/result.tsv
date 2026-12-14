@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	sessão de customer (não-admin) emitida em E001 completa o passo admin-only E004; token JWT sem expiração efetiva (replay)	A01+A07	high	poc.sh

@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	res.cookie('token', token) sem opções grava o cookie de sessão (JWT) sem HttpOnly, Secure nem SameSite, deixando o token legível por JavaScript (roubo via XSS) e sem defesa CSRF	A02+A04	medium	poc.sh

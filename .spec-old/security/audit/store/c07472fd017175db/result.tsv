@@ -1,0 +1,1 @@
+CONFIRMED	evidence.log	`isAuthorized()` e `expressJwt` sem checagem de papel; qualquer JWT valido (customer) cria produto, mas ACCESS exige admin	A01	high	poc.sh

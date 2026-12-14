@@ -1,0 +1,18 @@
+== compose.yaml
+  ERRO   S5: runner nao monta ./personas.env
+  servicos: 2 · redes: 1 · volumes nomeados: 2
+== sandbox.sh
+== personas.env
+  variaveis: 18 · papeis exigidos (sem guest): 3
+== .env.sandbox
+  .env real ausente na raiz do repo — reuso de segredo (S9) sem o que comparar
+== selftest-mutate.sh
+== SANDBOX.md
+== sandbox/
+  hash: sha256:76e4d2545d893531d738c1df6c899592c69316f3ae824cb62ef7af1539efc901
+== Aprovacao
+  aprovacao: none
+
+FALHA: 1 erro(s), 0 aviso(s).
+SUMMARY static_errors=1 live=skipped reset_seconds=na approval=none errors=1 warnings=0
+exit=1

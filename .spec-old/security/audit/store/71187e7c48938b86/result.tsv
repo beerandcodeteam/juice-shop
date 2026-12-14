@@ -1,0 +1,1 @@
+SUSPECT	-	nenhum evento de seguranca e registrado: login com sucesso/falha, emissao de JWT, criacao (POST) e alteracao (PUT sem auth) de produtos nao geram log nem trilha de auditoria; nenhum mecanismo de alerta/monitoracao existe (grep por console/logger/winston/morgan/pino em routes/ e lib/ sem resultado)	A09	medium	-

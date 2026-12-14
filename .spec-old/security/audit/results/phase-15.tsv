@@ -1,0 +1,1 @@
+E002	CONFIRMED	evidence/E002.cycle-1.log	`req.query.q` interpolado em `sequelize.query` cru, sem binding: SQLi UNION dumpa Users sem auth	3cfbbbc1aa22eb6f	A05	critical	389bf4daf6f85e57	poc/E002.sh

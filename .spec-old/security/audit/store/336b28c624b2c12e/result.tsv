@@ -1,0 +1,1 @@
+CLEAN	-	nenhuma ferramenta de debug/painel/listagem registrada: dependências de runtime não incluem serve-index, errorhandler, morgan, swagger ou similar; express.static('public') usa defaults (sem listagem de diretório, dotfiles ignorados) e public/ só tem index.html/app.js/style.css; error handler global devolve só STATUS_CODES sem stack; nenhum --inspect no start	A02	-	-

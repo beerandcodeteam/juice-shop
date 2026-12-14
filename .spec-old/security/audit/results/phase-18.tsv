@@ -1,0 +1,1 @@
+F01	CONFIRMED	evidence/F01.cycle-1.log	sessão de customer (não-admin) emitida em E001 completa o passo admin-only E004; token JWT sem expiração efetiva (replay)	d22efdad097806dd	A01+A07	high	c0a1a9f7435f12d5	poc/F01.sh

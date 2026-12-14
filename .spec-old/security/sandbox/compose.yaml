@@ -1,0 +1,66 @@
+name: juice-shop-secsandbox
+
+services:
+  app:
+    build:
+      context: ./app
+    env_file:
+      - .env.sandbox
+    volumes:
+      - ../../../app.ts:/juice-shop/app.ts:ro
+      - ../../../server.ts:/juice-shop/server.ts:ro
+      - ../../../tsconfig.json:/juice-shop/tsconfig.json:ro
+      - ../../../package.json:/juice-shop/package.json:ro
+      - ../../../encryptionkeys:/juice-shop/encryptionkeys:ro
+      - ../../../lib:/juice-shop/lib:ro
+      - ../../../models:/juice-shop/models:ro
+      - ../../../routes:/juice-shop/routes:ro
+      - ../../../public:/juice-shop/public:ro
+      - ../../../data/datacreator.ts:/juice-shop/data/datacreator.ts:ro
+      - appdata:/juice-shop/data
+      - snapshot:/sandbox-snapshot
+      - ../sandbox:/sandbox:ro
+      - ./personas.env:/personas/personas.env:ro
+    tmpfs:
+      - /juice-shop/build:uid=1000,gid=1000,mode=0755
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - /sandbox/scripts/healthcheck.js
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+      start_interval: 1s
+
+  runner:
+    build:
+      context: ./runner
+    init: true
+    env_file:
+      - .env.sandbox
+    volumes:
+      - ./personas.env:/personas/personas.env:ro
+    healthcheck:
+      test:
+        - CMD
+        - test
+        - -r
+        - /personas/personas.env
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+
+networks:
+  default:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+
+volumes:
+  appdata:
+  snapshot:

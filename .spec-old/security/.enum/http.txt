@@ -1,0 +1,6 @@
+GET /api/Products
+GET /rest/products/search
+GET /rest/user/whoami
+POST /api/Products
+POST /rest/user/login
+PUT /api/Products/:id

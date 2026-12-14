@@ -1,0 +1,1 @@
+CHECK G31: NA — sem upload, download nem sendFile: package.json sem multer/similar; busca por sendFile|download|upload|createReadStream|writeFile em routes/, lib/, server.ts so acha lib/insecurity.ts:14 (readFileSync de caminho fixo encryptionkeys/jwt.pub no boot, sem entrada externa)

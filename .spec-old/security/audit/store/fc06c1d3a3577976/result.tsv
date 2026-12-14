@@ -1,0 +1,1 @@
+CLEAN	-	`GET /api/Products` lista o catalogo semeado (sem dado de usuario, sem escopo de dono); ACCESS marca allow para todos os papeis	A01	-	-
