@@ -3,195 +3,192 @@
  * SPDX-License-Identifier: MIT
  */
 
-import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { type Request, type Response, type NextFunction } from 'express'
-import { type UserModel } from '@juice-shop/models/user'
-import expressJwt from 'express-jwt'
+import { expressjwt } from 'express-jwt'
 import jwt from 'jsonwebtoken'
-import jws from 'jws'
-import sanitizeHtmlLib from 'sanitize-html'
-import sanitizeFilenameLib from 'sanitize-filename'
 import * as utils from './utils'
 
-// @ts-expect-error FIXME no typescript definitions for z85 :(
-import * as z85 from 'z85'
+// The signing key is never stored in the repository: it is injected at startup through JWT_PRIVATE_KEY
+// (see .env.example for generation and rotation). The verification key is derived from it.
+const loadPrivateKey = (): crypto.KeyObject => {
+  const pem = process.env.JWT_PRIVATE_KEY
+  if (!pem || pem.trim() === '') {
+    throw new Error('JWT_PRIVATE_KEY is not set: provide the PEM-encoded RSA private key used to sign JWTs (see .env.example)')
+  }
+  try {
+    return crypto.createPrivateKey(pem.replace(/\\n/g, '\n'))
+  } catch (err) {
+    throw new Error(`JWT_PRIVATE_KEY is not a valid PEM private key: ${(err as Error).message}`)
+  }
+}
 
-export const publicKey = fs ? fs.readFileSync('encryptionkeys/jwt.pub', 'utf8') : 'placeholder-public-key'
-const privateKey = '-----BEGIN RSA PRIVATE KEY-----\r\nMIICXAIBAAKBgQDNwqLEe9wgTXCbC7+RPdDbBbeqjdbs4kOPOIGzqLpXvJXlxxW8iMz0EaM4BKUqYsIa+ndv3NAn2RxCd5ubVdJJcX43zO6Ko0TFEZx/65gY3BE0O6syCEmUP4qbSd6exou/F+WTISzbQ5FBVPVmhnYhG/kpwt/cIxK5iUn5hm+4tQIDAQABAoGBAI+8xiPoOrA+KMnG/T4jJsG6TsHQcDHvJi7o1IKC/hnIXha0atTX5AUkRRce95qSfvKFweXdJXSQ0JMGJyfuXgU6dI0TcseFRfewXAa/ssxAC+iUVR6KUMh1PE2wXLitfeI6JLvVtrBYswm2I7CtY0q8n5AGimHWVXJPLfGV7m0BAkEA+fqFt2LXbLtyg6wZyxMA/cnmt5Nt3U2dAu77MzFJvibANUNHE4HPLZxjGNXN+a6m0K6TD4kDdh5HfUYLWWRBYQJBANK3carmulBwqzcDBjsJ0YrIONBpCAsXxk8idXb8jL9aNIg15Wumm2enqqObahDHB5jnGOLmbasizvSVqypfM9UCQCQl8xIqy+YgURXzXCN+kwUgHinrutZms87Jyi+D8Br8NY0+Nlf+zHvXAomD2W5CsEK7C+8SLBr3k/TsnRWHJuECQHFE9RA2OP8WoaLPuGCyFXaxzICThSRZYluVnWkZtxsBhW2W8z1b8PvWUE7kMy7TnkzeJS2LSnaNHoyxi7IaPQUCQCwWU4U+v4lD7uYBw00Ga/xt+7+UqFPlPVdz1yyr4q24Zxaw0LgmuEvgU5dycq8N7JxjTubX0MIRR+G9fmDBBl8=\r\n-----END RSA PRIVATE KEY-----'
+const privateKey = loadPrivateKey()
+export const publicKey = crypto.createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }).toString()
 
 interface ResponseWithUser {
   status?: string
-  data: UserModel
+  data: any
   iat?: number
   exp?: number
-  bid?: number
 }
 
-interface IAuthenticatedUsers {
-  tokenMap: Record<string, ResponseWithUser>
-  idMap: Record<string, string>
-  put: (token: string, user: ResponseWithUser) => void
-  get: (token?: string) => ResponseWithUser | undefined
-  tokenOf: (user: UserModel) => string | undefined
-  from: (req: Request) => ResponseWithUser | undefined
-  updateFrom: (req: Request, user: ResponseWithUser) => any
+// Password storage: scrypt with a random 16-byte salt per call, stored as `scrypt$<salt hex>$<hash hex>`.
+const SCRYPT_KEYLEN = 64
+const SCRYPT_SALT_BYTES = 16
+const LEGACY_MD5_FORMAT = /^[0-9a-f]{32}$/
+
+export const hashPassword = (plain: string): string => {
+  const salt = crypto.randomBytes(SCRYPT_SALT_BYTES)
+  const derived = crypto.scryptSync(plain, salt, SCRYPT_KEYLEN)
+  return `scrypt$${salt.toString('hex')}$${derived.toString('hex')}`
 }
 
-export const hash = (data: string) => crypto.createHash('md5').update(data).digest('hex')
-export const hmac = (data: string) => crypto.createHmac('sha256', 'pa4qacea4VK9t9nGv7yZtwmj').update(data).digest('hex')
+// True when the stored value is an unsalted MD5 digest from before the scrypt migration.
+export const isLegacyPasswordHash = (stored: unknown): boolean =>
+  typeof stored === 'string' && LEGACY_MD5_FORMAT.test(stored)
 
-export const cutOffPoisonNullByte = (str: string) => {
-  const nullByte = '%00'
-  if (str.includes(nullByte)) {
-    return str.substring(0, str.indexOf(nullByte))
+const safeEqual = (a: Buffer, b: Buffer) => a.length === b.length && crypto.timingSafeEqual(a, b)
+
+// Constant-time comparison. Legacy MD5 values are accepted only so they can be rehashed on login.
+export const verifyPassword = (plain: unknown, stored: unknown): boolean => {
+  if (typeof plain !== 'string' || typeof stored !== 'string') return false
+  if (isLegacyPasswordHash(stored)) {
+    const legacy = crypto.createHash('md5').update(plain).digest()
+    return safeEqual(legacy, Buffer.from(stored, 'hex'))
   }
-  return str
+  const parts = stored.split('$')
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false
+  const [, saltHex, hashHex] = parts
+  if (!/^[0-9a-f]+$/.test(saltHex) || !/^[0-9a-f]+$/.test(hashHex) || hashHex.length !== SCRYPT_KEYLEN * 2) return false
+  const derived = crypto.scryptSync(plain, Buffer.from(saltHex, 'hex'), SCRYPT_KEYLEN)
+  return safeEqual(derived, Buffer.from(hashHex, 'hex'))
 }
 
-export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
-export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)
-export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false
-export const decode = (token: string) => { return jws.decode(token)?.payload }
+// Single allowlist for every JWT verification: the algorithm is never taken from the token header.
+export const JWT_ALGORITHMS: jwt.Algorithm[] = ['RS256']
 
-export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)
-export const sanitizeLegacy = (input = '') => input.replace(/<(?:\w+)\W+?[\w]/gi, '')
-export const sanitizeFilename = (filename: string) => sanitizeFilenameLib(filename)
-export const sanitizeSecure = (html: string): string => {
-  const sanitized = sanitizeHtml(html)
-  if (sanitized === html) {
-    return html
-  } else {
-    return sanitizeSecure(sanitized)
+export const isAuthorized = () => expressjwt({
+  secret: publicKey,
+  algorithms: JWT_ALGORITHMS,
+  isRevoked: async (req: Request) => isTokenRevoked(utils.jwtFrom(req))
+})
+
+// Must run after isAuthorized(): express-jwt 8 places the verified payload on req.auth.
+export const requireRole = (role: string) => (req: Request, res: Response, next: NextFunction) => {
+  const actual = (req as Request & { auth?: { data?: { role?: unknown } } }).auth?.data?.role
+  if (typeof actual !== 'string' || actual !== role) {
+    res.status(403).json({ status: 'error', message: 'Forbidden' })
+    return
   }
+  next()
 }
+export const TOKEN_LIFETIME = '6h'
 
-export const authenticatedUsers: IAuthenticatedUsers = {
-  tokenMap: {},
-  idMap: {},
-  put: function (token: string, user: ResponseWithUser) {
-    this.tokenMap[token] = user
-    this.idMap[user.data.id] = token
-  },
-  get: function (token?: string) {
-    return token ? this.tokenMap[utils.unquote(token)] : undefined
-  },
-  tokenOf: function (user: UserModel) {
-    return user ? this.idMap[user.id] : undefined
-  },
-  from: function (req: Request) {
-    const token = utils.jwtFrom(req)
-    return token ? this.get(token) : undefined
-  },
-  updateFrom: function (req: Request, user: ResponseWithUser) {
-    const token = utils.jwtFrom(req)
-    this.put(token, user)
-  }
-}
+// Attributes for every write and clear of the `token` session cookie: not readable by JavaScript,
+// sent only over HTTPS and never on cross-site requests.
+export const SESSION_COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
+export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: TOKEN_LIFETIME, algorithm: 'RS256' })
 
-export const userEmailFrom = ({ headers }: any) => {
-  return headers ? headers['x-user-email'] : undefined
-}
-
-export const generateCoupon = (discount: number, date = new Date()) => {
-  const coupon = utils.toMMMYY(date) + '-' + discount
-  return z85.encode(coupon)
-}
-
-export const discountFromCoupon = (coupon?: string) => {
-  if (!coupon) {
+// Full verification: RS256 signature and expiry (jsonwebtoken checks `exp`). Returns the payload or undefined.
+export const verifyToken = (token?: unknown): ResponseWithUser | undefined => {
+  if (!token || typeof token !== 'string') return undefined
+  try {
+    const decoded = jwt.verify(utils.unquote(token), publicKey, { algorithms: JWT_ALGORITHMS })
+    return typeof decoded === 'object' && decoded !== null ? decoded as ResponseWithUser : undefined
+  } catch {
     return undefined
   }
-  const decoded = z85.decode(coupon)
-  if (decoded && (hasValidFormat(decoded.toString()) != null)) {
-    const parts = decoded.toString().split('-')
-    const validity = parts[0]
-    if (utils.toMMMYY(new Date()) === validity) {
-      const discount = parts[1]
-      return parseInt(discount)
+}
+
+export const verify = (token?: unknown): boolean => verifyToken(token) !== undefined && !isTokenRevoked(token)
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000)
+const isExpired = (exp?: number) => typeof exp !== 'number' || exp <= nowInSeconds()
+const expOf = (token: string): number | undefined => {
+  const decoded = jwt.decode(token)
+  return typeof decoded === 'object' && decoded !== null && typeof decoded.exp === 'number' ? decoded.exp : undefined
+}
+
+// Revoked tokens (logout), each kept only until its own `exp`: after that jwt.verify rejects it anyway.
+// Keyed by a hash of the signed part (`header.payload`), never by the raw string: the base64url
+// signature segment is malleable (re-encodings of the same bytes still pass jwt.verify), so a raw-string
+// key would let a re-encoded copy of a revoked token through.
+const revokedTokens = new Map<string, number>()
+
+const revocationKey = (token: string): string => {
+  const [header = '', payload = ''] = utils.unquote(token).split('.')
+  return crypto.createHash('sha256').update(`${header}.${payload}`).digest('hex')
+}
+
+const pruneRevokedTokens = () => {
+  for (const [key, exp] of revokedTokens) {
+    if (isExpired(exp)) revokedTokens.delete(key)
+  }
+}
+
+export const revokeToken = (token: string) => {
+  const raw = utils.unquote(token)
+  const exp = expOf(raw)
+  pruneRevokedTokens()
+  if (!isExpired(exp)) revokedTokens.set(revocationKey(raw), exp as number)
+  authenticatedUsers.remove(raw)
+}
+
+export const isTokenRevoked = (token?: unknown): boolean => {
+  if (!token || typeof token !== 'string') return false
+  const key = revocationKey(token)
+  const exp = revokedTokens.get(key)
+  if (exp === undefined) return false
+  if (isExpired(exp)) {
+    revokedTokens.delete(key)
+    return false
+  }
+  return true
+}
+
+// Session cache keyed by token. An entry lives at most until the token's `exp` and is dropped on revocation.
+export const authenticatedUsers = {
+  tokenMap: {} as Record<string, ResponseWithUser>,
+  put: function (token: string, user: ResponseWithUser) {
+    const raw = utils.unquote(token)
+    this.tokenMap[raw] = { ...user, exp: user.exp ?? expOf(raw) }
+  },
+  get: function (token?: unknown): ResponseWithUser | undefined {
+    if (!token || typeof token !== 'string') return undefined
+    const raw = utils.unquote(token)
+    const entry = this.tokenMap[raw]
+    if (entry === undefined) return undefined
+    if (isExpired(entry.exp) || isTokenRevoked(raw)) {
+      this.remove(raw)
+      return undefined
     }
+    return entry
+  },
+  remove: function (token: string) {
+    delete this.tokenMap[utils.unquote(token)]
   }
 }
 
-function hasValidFormat (coupon: string) {
-  return coupon.match(/(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[0-9]{2}-[0-9]{2}/)
-}
-
-// vuln-code-snippet start redirectCryptoCurrencyChallenge redirectChallenge
-export const redirectAllowlist = new Set([
-  'https://github.com/juice-shop/juice-shop',
-  'https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm', // vuln-code-snippet vuln-line redirectCryptoCurrencyChallenge
-  'https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW', // vuln-code-snippet vuln-line redirectCryptoCurrencyChallenge
-  'https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6', // vuln-code-snippet vuln-line redirectCryptoCurrencyChallenge
-  'http://shop.spreadshirt.com/juiceshop',
-  'http://shop.spreadshirt.de/juiceshop',
-  'https://www.stickeryou.com/products/owasp-juice-shop/794',
-  'http://leanpub.com/juice-shop'
-])
-
-export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
-  }
-  return allowed
-}
-// vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
-
-export const roles = {
-  customer: 'customer',
-  deluxe: 'deluxe',
-  accounting: 'accounting',
-  admin: 'admin'
-}
-
-export const deluxeToken = (email: string) => {
-  const hmac = crypto.createHmac('sha256', privateKey)
-  return hmac.update(email + roles.deluxe).digest('hex')
-}
-
-export const isAccounting = () => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const decodedToken = verify(utils.jwtFrom(req)) && decode(utils.jwtFrom(req))
-    if (decodedToken?.data?.role === roles.accounting) {
-      next()
-    } else {
-      res.status(403).json({ error: 'Malicious activity detected' })
-    }
-  }
-}
-
-export const isDeluxe = (req: Request) => {
-  const decodedToken = verify(utils.jwtFrom(req)) && decode(utils.jwtFrom(req))
-  return decodedToken?.data?.role === roles.deluxe && decodedToken?.data?.deluxeToken && decodedToken?.data?.deluxeToken === deluxeToken(decodedToken?.data?.email)
-}
-
-export const isCustomer = (req: Request) => {
-  const decodedToken = verify(utils.jwtFrom(req)) && decode(utils.jwtFrom(req))
-  return decodedToken?.data?.role === roles.customer
-}
-
-export const appendUserId = () => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.body.UserId = authenticatedUsers.tokenMap[utils.jwtFrom(req)].data.id
-      next()
-    } catch (error: unknown) {
-      res.status(401).json({ status: 'error', message: utils.getErrorMessage(error) })
-    }
-  }
-}
-
+// Always re-verifies signature and expiry, even for tokens already cached.
+// The `token` cookie is used only when it is a string; any failure reading or verifying the token
+// treats it as absent, so this middleware never fails the request and calls next() exactly once.
 export const updateAuthenticatedUsers = () => (req: Request, res: Response, next: NextFunction) => {
-  const token = req.cookies.token || utils.jwtFrom(req)
-  if (token && authenticatedUsers.get(token) === undefined) {
-    jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {
-      if (err === null && decoded?.data !== undefined) {
-        authenticatedUsers.put(token, decoded)
-        res.cookie('token', token)
+  try {
+    const cookieToken: unknown = req.cookies?.token
+    const token: unknown = typeof cookieToken === 'string' && cookieToken !== '' ? cookieToken : utils.jwtFrom(req)
+    if (typeof token === 'string' && token !== '') {
+      const raw = utils.unquote(token)
+      const decoded = verifyToken(raw)
+      if (decoded === undefined || decoded.data === undefined || isTokenRevoked(raw)) {
+        authenticatedUsers.remove(raw)
+      } else if (authenticatedUsers.get(raw) === undefined) {
+        authenticatedUsers.put(raw, decoded)
+        res.cookie('token', token, SESSION_COOKIE_OPTIONS)
       }
-    })
+    }
+  } catch {
+    // Invalid token: proceed as an anonymous request.
   }
   next()
 }
