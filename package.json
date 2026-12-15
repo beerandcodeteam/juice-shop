@@ -20,7 +20,7 @@
     "jsonwebtoken": "^9.0.3",
     "jws": "^4.0.1",
     "sequelize": "^6.37.3",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^6.0.1"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
@@ -37,6 +37,9 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": "20 - 26"
+    "node": "22 - 26"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
